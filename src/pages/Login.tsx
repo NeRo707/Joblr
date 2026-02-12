@@ -1,11 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useSignInMutation } from "@/hooks/useSignInMutation";
 import { useUserStore } from "@/stores/useUserStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useSignIn } from "@/hooks/useSignIn";
 
 // Validation schema
 const loginSchema = z.object({
@@ -24,7 +24,7 @@ const Login = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  const { mutate, isPending, isError, error, data } = useSignInMutation();
+  const { mutate, isPending, isError, error, data } = useSignIn();
   const setUser = useUserStore((state) => state.setUser);
 
   const onSubmit = (formData: LoginForm) => {

@@ -1,13 +1,28 @@
-import type { User } from "../lib/schemas";
-export async function signIn(email: string, password: string): Promise<User> {
-  const response = await fetch("/api/auth/signin", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!response.ok) throw new Error("Failed on sign in request");
+import { useMutation } from "@tanstack/react-query";
+import axios from "axios";
+import { useNavigate } from "react-router";
 
-  return await response.json();
+const signInUser = async (credentials: { email: string; password: string }) => {
+  const response = await axios.post(
+    "http://localhost:3000/auth/login",
+    credentials,
+    { withCredentials: true },
+  );
+  return response.data.user;
+};
+
+export function useSignIn() {
+  const navigate = useNavigate();
+
+  return useMutation({
+    mutationFn: signInUser,
+    onSuccess: () => {
+      // Navigate to home on success
+      navigate("/home", { replace: true });
+    },
+    onError: (error) => {
+      console.error("Login failed:", error);
+      // Don't navigate on error - let the user try again
+    },
+  });
 }
