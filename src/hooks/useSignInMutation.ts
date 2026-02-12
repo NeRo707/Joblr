@@ -1,6 +1,6 @@
-import { useMutation } from '@tanstack/react-query';
-import { signIn } from './useSignIn';
-import type { User } from '../lib/schemas';
+import { useMutation } from "@tanstack/react-query";
+import { signIn } from "./useSignIn";
+import type { User } from "../lib/schemas";
 
 interface SignInVariables {
   email: string;

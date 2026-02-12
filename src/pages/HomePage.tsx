@@ -25,9 +25,7 @@ export default function HomePage() {
       <Card>
         <CardHeader>
           <CardTitle>Zustand Counter</CardTitle>
-          <CardDescription>
-            Global state managed by Zustand
-          </CardDescription>
+          <CardDescription>Global state managed by Zustand</CardDescription>
         </CardHeader>
         <CardContent className="flex items-center gap-4">
           <Button variant="outline" onClick={decrement}>
@@ -58,9 +56,7 @@ export default function HomePage() {
             Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="h-6 w-full" />
             ))}
-          {isError && (
-            <p className="text-destructive">Failed to load posts.</p>
-          )}
+          {isError && <p className="text-destructive">Failed to load posts.</p>}
           {posts?.map((post) => (
             <div key={post.id} className="space-y-1">
               <p className="font-medium">{post.title}</p>
