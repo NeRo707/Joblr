@@ -1,9 +1,11 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import AboutPage from "@/pages/AboutPage";
 import NotFoundPage from "@/pages/NotFoundPage";
-import Login from "./pages/Login";
+import Login from "./pages/auth/Login";
 import { AppLayout } from "./App";
 import HomePage from "./pages/HomePage";
+import Register from "./pages/auth/Register";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
 export const router = createBrowserRouter([
   {
@@ -21,7 +23,11 @@ export const router = createBrowserRouter([
       },
       {
         path: "/about",
-        element: <AboutPage />,
+        element: (
+          <ProtectedRoute>
+            <AboutPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "*",
@@ -30,6 +36,10 @@ export const router = createBrowserRouter([
       {
         path: "/login",
         element: <Login />,
+      },
+      {
+        path: "/register",
+        element: <Register />,
       },
     ],
   },

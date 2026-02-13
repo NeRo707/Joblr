@@ -6,7 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { queryClient } from "@/lib/queryClient";
 import { router } from "@/router";
 import "./index.css";
-import AuthInit from "@/hooks/useAuthInit";
+import AuthInit from "@hooks/useAuthInit";
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider defaultTheme="dark" storageKey="app-theme">

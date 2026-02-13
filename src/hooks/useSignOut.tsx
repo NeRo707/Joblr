@@ -1,12 +1,12 @@
 // hooks/useLogout.js or similar file
+import { api } from "@/lib/axios";
 import { queryClient } from "@/lib/queryClient";
 import { useUserStore } from "@/stores/useUserStore";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
 import { useNavigate } from "react-router"; // Assuming you use React Router
 
 const signOutUser = async () => {
-  return axios.post(
+  return api.post(
     "http://localhost:3000/auth/logout",
     {},
     { withCredentials: true },

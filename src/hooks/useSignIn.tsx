@@ -1,9 +1,9 @@
+import { api } from "@/lib/axios";
 import { useMutation } from "@tanstack/react-query";
-import axios from "axios";
 import { useNavigate } from "react-router";
 
 const signInUser = async (credentials: { email: string; password: string }) => {
-  const response = await axios.post(
+  const response = await api.post(
     "http://localhost:3000/auth/login",
     credentials,
     { withCredentials: true },
