@@ -1,11 +1,13 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import AboutPage from "@/pages/AboutPage";
 import NotFoundPage from "@/pages/NotFoundPage";
-import Login from "./pages/auth/Login";
+import Login from "@/pages/auth/Login";
 import { AppLayout } from "./App";
-import HomePage from "./pages/HomePage";
-import Register from "./pages/auth/Register";
-import { ProtectedRoute } from "./components/ProtectedRoute";
+import HomePage from "@/pages/HomePage";
+import Register from "@/pages/auth/Register";
+import { ProtectedRoute } from "@shared/ProtectedRoute";
+import Profile from "@/pages/user/profile/Profile";
+import JobsPage from "@/pages/jobs/Jobs";
 
 export const router = createBrowserRouter([
   {
@@ -26,6 +28,22 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <AboutPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/jobs",
+        element: (
+          <ProtectedRoute>
+            <JobsPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/profile",
+        element: (
+          <ProtectedRoute>
+            <Profile />
           </ProtectedRoute>
         ),
       },
