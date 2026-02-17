@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
-// ── Zod schema for runtime validation ───────────────────────────
+// -- Zod schema for runtime validation
 const PostSchema = z.object({
   id: z.number(),
   title: z.string(),
@@ -13,7 +13,7 @@ export type Post = z.infer<typeof PostSchema>;
 
 const PostsArraySchema = z.array(PostSchema);
 
-// ── Fetcher ─────────────────────────────────────────────────────
+// -- Fetcher
 async function fetchPosts(): Promise<Post[]> {
   const res = await fetch(
     "https://jsonplaceholder.typicode.com/posts?_limit=5",
@@ -23,7 +23,7 @@ async function fetchPosts(): Promise<Post[]> {
   return PostsArraySchema.parse(data); // validate at runtime with Zod
 }
 
-// ── React Query hook ────────────────────────────────────────────
+// -- React Query hook
 export function usePosts() {
   return useQuery({
     queryKey: ["posts"],

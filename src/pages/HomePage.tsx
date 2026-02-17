@@ -21,7 +21,7 @@ export default function HomePage() {
     <div className="container mx-auto max-w-3xl space-y-8 p-8">
       <h1 className="text-3xl font-bold">Home</h1>
 
-      {/* ── Zustand Counter ───────────────────────────────── */}
+      {/* -- Zustand Counter */}
       <Card>
         <CardHeader>
           <CardTitle>Zustand Counter</CardTitle>
@@ -43,7 +43,7 @@ export default function HomePage() {
 
       <Separator />
 
-      {/* ── React Query + Zod ─────────────────────────────── */}
+      {/* -- React Query + Zod */}
       <Card>
         <CardHeader>
           <CardTitle>React Query + Zod</CardTitle>

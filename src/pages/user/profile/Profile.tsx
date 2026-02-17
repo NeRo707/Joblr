@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useUserStore } from "@/stores/useUserStore";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useProfileUpdate } from "@/hooks/useProfileUpdate";
@@ -13,6 +14,14 @@ import { ProfileFooter } from "./ProfileFooter";
 const Profile: React.FC = () => {
   const navigate = useNavigate();
   const user = useUserStore((s) => s.user);
+
+  // keep server copy in sync via react-query
+  const { data: currentUser } = useCurrentUser(user?.id || null);
+  useEffect(() => {
+    if (currentUser) {
+      useUserStore.setState({ user: currentUser });
+    }
+  }, [currentUser]);
   const { mutate: handleSignOut, isPending: isSigningOut } = useSignOut();
   const { mutate: updateProfile, isPending: isSaving } = useProfileUpdate();
 
@@ -63,7 +72,7 @@ const Profile: React.FC = () => {
               onEmailChange={setEmail}
             />
           ) : (
-            <ProfileView name={user.name} email={user.email} />
+            <ProfileView name={user.name} email={user.email} role={user.role} />
           )}
         </CardContent>
 
