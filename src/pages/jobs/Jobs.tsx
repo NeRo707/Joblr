@@ -1,4 +1,4 @@
-import { useJobsQuery } from "@/hooks/useJobsQuery";
+import { useJobsQuery } from "@/hooks/query/useJobsQuery";
 import {
   Card,
   CardContent,

@@ -8,10 +8,11 @@ export default function AuthInit() {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const response = await api.post("/auth/refresh");
-        if (response.data.user) {
-          setUser(response.data.user);
-        }
+        // refresh cookies (if refresh token exists)
+        await api.post("/auth/refresh");
+        // then fetch current user (GET /users/profile returns user directly)
+        const res = await api.get("/users/profile");
+        if (res?.data) setUser(res.data);
       } catch (err) {
         // 401 already handled by interceptor
         console.error("Auth initialization failed:", err);

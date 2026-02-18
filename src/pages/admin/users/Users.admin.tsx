@@ -1,4 +1,4 @@
-import { useUsersQuery } from "@/hooks/useUsersQuery";
+import { useUsersQuery } from "@/hooks/query/useUsersQuery";
 import { useUserStore } from "@/stores/useUserStore";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";

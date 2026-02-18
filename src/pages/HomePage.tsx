@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCounterStore } from "@/stores/useCounterStore";
-import { usePosts } from "@/hooks/useExampleQuery";
+import { usePosts } from "@/hooks/query/useExampleQuery";
 import { Link } from "react-router";
 
 export default function HomePage() {

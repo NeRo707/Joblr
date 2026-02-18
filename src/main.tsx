@@ -7,6 +7,7 @@ import { queryClient } from "@/lib/queryClient";
 import { router } from "@/router";
 import "./index.css";
 import AuthInit from "@hooks/useAuthInit";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider defaultTheme="dark" storageKey="app-theme">
@@ -14,6 +15,7 @@ createRoot(document.getElementById("root")!).render(
       <AuthInit />
       <RouterProvider router={router} />
       <Toaster />
+      <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   </ThemeProvider>,
 );

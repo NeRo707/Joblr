@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import { useJobsQuery } from "@/hooks/useJobsQuery";
-import { useAddJob } from "@/hooks/useAddJob";
+import { useJobsQuery } from "@/hooks/query/useJobsQuery";
+import { useAddJobQuery } from "@/hooks/query/useAddJobQuery";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 
 const JobsAdmin = () => {
   const { data: jobs, isLoading: jobsLoading, isError } = useJobsQuery();
-  const addJob = useAddJob();
+  const addJob = useAddJobQuery();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");

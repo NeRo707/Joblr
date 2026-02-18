@@ -5,7 +5,7 @@ import { useUserStore } from "@/stores/useUserStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useSignUp } from "@/hooks/useSignUp";
+import { useSignUpMutation } from "@/hooks/mutation/useSignUpMutation";
 
 // Validation schema
 const registerSchema = z.object({
@@ -25,7 +25,7 @@ const Register = () => {
     resolver: zodResolver(registerSchema),
   });
 
-  const { mutate, isPending, isError, error, data } = useSignUp();
+  const { mutate, isPending, isError, error, data } = useSignUpMutation();
   const setUser = useUserStore((state) => state.setUser);
 
   const onSubmit = (formData: RegisterForm) => {
