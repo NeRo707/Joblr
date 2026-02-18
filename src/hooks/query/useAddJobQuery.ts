@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
-import type { Job } from "@/hooks/useJobsQuery";
+import type { Job } from "@/hooks/query/useJobsQuery";
 
-export function useAddJob() {
+export function useAddJobQuery() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (payload: { title: string; description: string }) => {
@@ -15,4 +15,4 @@ export function useAddJob() {
   });
 }
 
-export default useAddJob;
+export default useAddJobQuery;

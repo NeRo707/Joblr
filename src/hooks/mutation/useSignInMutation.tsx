@@ -11,7 +11,7 @@ const signInUser = async (credentials: { email: string; password: string }) => {
   return response.data.user;
 };
 
-export function useSignIn() {
+export function useSignInMutation() {
   const navigate = useNavigate();
 
   return useMutation({

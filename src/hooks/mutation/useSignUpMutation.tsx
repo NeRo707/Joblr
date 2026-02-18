@@ -12,7 +12,7 @@ const signUpUser = async (credentials: RegisterForm) => {
   return response.data.user;
 };
 
-export function useSignUp() {
+export function useSignUpMutation() {
   const navigate = useNavigate();
 
   return useMutation({

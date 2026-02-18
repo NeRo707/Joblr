@@ -13,7 +13,7 @@ const signOutUser = async () => {
   );
 };
 
-export function useSignOut() {
+export function useSignOutMutation() {
   const navigate = useNavigate();
   const userStore = useUserStore();
   return useMutation({
