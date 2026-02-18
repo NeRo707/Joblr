@@ -11,6 +11,9 @@ import JobsPage from "@/pages/jobs/Jobs";
 import JobsAdmin from "@/pages/admin/jobs/Jobs.admin";
 import UsersAdmin from "@/pages/admin/users/Users.admin";
 import DashboardAdmin from "@/pages/admin/Dashboard.admin";
+import UsersAdminDelete from "./pages/admin/users/delete/Users.admin.delete";
+import UsersAdminAdd from "./pages/admin/users/add/Users.admin.add";
+import UsersAdminEdit from "./pages/admin/users/edit/Users.admin.edit";
 
 export const router = createBrowserRouter([
   {
@@ -71,6 +74,30 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <UsersAdmin />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/admin/users/add",
+        element: (
+          <ProtectedRoute>
+            <UsersAdminAdd />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/admin/users/delete/:id",
+        element: (
+          <ProtectedRoute>
+            <UsersAdminDelete />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/admin/users/edit/:id",
+        element: (
+          <ProtectedRoute>
+            <UsersAdminEdit />
           </ProtectedRoute>
         ),
       },

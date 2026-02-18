@@ -11,7 +11,6 @@ const BASE_ITEMS: NavigationItem[] = [
   { title: "Home", href: "/home" },
   { title: "Jobs", href: "/jobs" },
   { title: "About Us", href: "/about" },
-  { title: "Contacts", href: "/contacts" },
 ];
 
 export const NavigationLinks = () => {

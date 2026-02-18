@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-// Example domain store — replace with your own
+// Example domain store
 interface CounterState {
   count: number;
   increment: () => void;

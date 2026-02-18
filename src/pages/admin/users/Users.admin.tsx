@@ -19,6 +19,9 @@ const UsersAdmin = () => {
         <Button asChild variant="outline">
           <Link to="/admin/jobs">Manage Jobs</Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link to="/admin/users/add">Add Users</Link>
+        </Button>
       </div>
       <h2 className="text-2xl font-semibold mb-4">Users Admin</h2>
       {isLoading && <p>Loading users…</p>}
@@ -28,13 +31,21 @@ const UsersAdmin = () => {
         {users?.map((u) => (
           <li
             key={u.id}
-            className="p-3 border rounded flex justify-between items-center"
+            className="p-3 border rounded grid grid-cols-3 items-center"
           >
-            <div>
-              <div className="font-medium">{u.name}</div>
-              <div className="text-sm text-muted-foreground">{u.email}</div>
+            <ul>
+              <li className="font-medium">{u.name}</li>
+              <li className="text-sm text-muted-foreground">{u.email}</li>
+            </ul>
+            <p className="text-sm uppercase justify-self-center">{u.role}</p>
+            <div className="justify-self-end">
+              <Button asChild size="sm">
+                <Link to={`/admin/users/edit/${u.id}`}>Edit</Link>
+              </Button>
+              <Button asChild size="sm" variant="outline" className="ml-2">
+                <Link to={`/admin/users/delete/${u.id}`}>Delete</Link>
+              </Button>
             </div>
-            <div className="text-sm uppercase">{u.role}</div>
           </li>
         ))}
       </ul>
