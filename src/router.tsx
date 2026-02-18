@@ -9,6 +9,7 @@ import { ProtectedRoute } from "@shared/ProtectedRoute";
 import Profile from "@/pages/user/profile/Profile";
 import JobsPage from "@/pages/jobs/Jobs";
 import JobsAdmin from "@/pages/admin/jobs/Jobs.admin";
+import JobsAdminEdit from "@/pages/admin/jobs/edit/Jobs.admin.edit";
 import UsersAdmin from "@/pages/admin/users/Users.admin";
 import DashboardAdmin from "@/pages/admin/Dashboard.admin";
 import UsersAdminDelete from "./pages/admin/users/delete/Users.admin.delete";
@@ -58,6 +59,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <JobsAdmin />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/admin/jobs/:id/edit",
+        element: (
+          <ProtectedRoute>
+            <JobsAdminEdit />
           </ProtectedRoute>
         ),
       },
