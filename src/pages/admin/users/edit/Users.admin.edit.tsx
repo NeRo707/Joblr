@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { z } from "zod";
-import { useUsersQuery } from "@/hooks/query/useUsersQuery";
+import { useUsersQuery } from "@/hooks/query/users/useUsersQuery";
+import type { User } from "@/lib/schemas";
 import useUpdateUserMutation from "@/hooks/mutation/useUpdateUserMutation";
 
 const editUserSchema = z.object({
@@ -30,7 +31,7 @@ const UsersAdminEdit = () => {
   const id = Number(params.id);
 
   const { data: users } = useUsersQuery();
-  const user = users?.find((u) => Number(u.id) === id) ?? null;
+  const user = users?.find((u: User) => Number(u.id) === id) ?? null;
 
   const updateUser = useUpdateUserMutation(id, () => navigate("/admin/users"));
 

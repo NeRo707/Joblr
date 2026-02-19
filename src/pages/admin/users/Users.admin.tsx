@@ -1,11 +1,12 @@
-import { useUsersQuery } from "@/hooks/query/useUsersQuery";
-import { useUserStore } from "@/stores/useUserStore";
+import { useUsersQuery } from "@/hooks/query/users/useUsersQuery";
+import type { User } from "@/lib/schemas";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const UsersAdmin = () => {
-  const { data: users, isLoading, isError } = useUsersQuery();
-  const current = useUserStore((s) => s.user);
+  const { data: users, isError, isLoading } = useUsersQuery();
+  const current = useAuthStore((s) => s.user);
 
   if (!current) return <div>Please log in.</div>;
   if (current.role !== "ADMIN") return <div>Access denied — admin only.</div>;
@@ -28,26 +29,27 @@ const UsersAdmin = () => {
       {isError && <p className="text-red-500">Failed to load users.</p>}
 
       <ul className="space-y-3">
-        {users?.map((u) => (
-          <li
-            key={u.id}
-            className="p-3 border rounded grid grid-cols-3 items-center"
-          >
-            <ul>
-              <li className="font-medium">{u.name}</li>
-              <li className="text-sm text-muted-foreground">{u.email}</li>
-            </ul>
-            <p className="text-sm uppercase justify-self-center">{u.role}</p>
-            <div className="justify-self-end">
-              <Button asChild size="sm">
-                <Link to={`/admin/users/edit/${u.id}`}>Edit</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="ml-2">
-                <Link to={`/admin/users/delete/${u.id}`}>Delete</Link>
-              </Button>
-            </div>
-          </li>
-        ))}
+        {users &&
+          users?.map((u: User) => (
+            <li
+              key={u.id}
+              className="p-3 border rounded grid grid-cols-3 items-center"
+            >
+              <ul>
+                <li className="font-medium">{u.name}</li>
+                <li className="text-sm text-muted-foreground">{u.email}</li>
+              </ul>
+              <p className="text-sm uppercase justify-self-center">{u.role}</p>
+              <div className="justify-self-end">
+                <Button asChild size="sm">
+                  <Link to={`/admin/users/edit/${u.id}`}>Edit</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="ml-2">
+                  <Link to={`/admin/users/delete/${u.id}`}>Delete</Link>
+                </Button>
+              </div>
+            </li>
+          ))}
       </ul>
     </div>
   );

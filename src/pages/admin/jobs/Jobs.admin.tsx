@@ -2,8 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { useState } from "react";
 import JobsAdminAdd from "./add/Jobs.admin.add";
-import { useJobsQuery } from "@/hooks/query/useJobsQuery";
-import useDeleteJobQuery from "@/hooks/query/useDeleteJobQuery";
+import { useJobsQuery } from "@/hooks/query/jobs/useJobsQuery";
+import { useDeleteJobMutation } from "@/hooks/mutation/useDeleteJobMutation";
 import {
   Dialog,
   DialogContent,
@@ -14,8 +14,9 @@ import {
 } from "@/components/ui/dialog";
 
 const JobsAdmin = () => {
-  const { data: jobs, isLoading: jobsLoading, isError } = useJobsQuery();
-  const deleteJob = useDeleteJobQuery();
+  const { data, isLoading, isError } = useJobsQuery();
+  const jobs = data?.jobs ?? [];
+  const deleteJob = useDeleteJobMutation();
   const [jobToDelete, setJobToDelete] = useState<{
     id: number;
     title: string;
@@ -38,7 +39,7 @@ const JobsAdmin = () => {
 
       <section>
         <h3 className="text-lg font-medium mb-2">Jobs</h3>
-        {jobsLoading && <p>Loading jobs…</p>}
+        {isLoading && <p>Loading jobs…</p>}
         {isError && <p className="text-red-500">Failed to load jobs.</p>}
         <ul className="space-y-3">
           {jobs?.map((j) => (

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router";
 
 import { z } from "zod";
-import useAddUserQuery from "@/hooks/query/useAddUserQuery";
+import useAddUserQuery from "@/hooks/query/users/useAddUserQuery";
 
 const addUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
