@@ -1,12 +1,12 @@
 // components/Navbar/Navbar.tsx
-import { useUserStore } from "@/stores/useUserStore";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useSignOutMutation } from "@/hooks/mutation/useSignOutMutation";
 import { NavigationLinks } from "@components/navbar/NavigationLinks";
 import { AuthSection } from "@components/navbar/AuthSection";
 import { MobileMenu } from "@components/navbar/MobileMenu";
 
 const Navbar = () => {
-  const isLoggedIn = useUserStore((state) => !!state.user);
+  const isLoggedIn = useAuthStore((state) => !!state.user);
   const { mutate: handleLogout, isPending } = useSignOutMutation();
 
   return (

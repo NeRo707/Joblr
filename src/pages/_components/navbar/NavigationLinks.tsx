@@ -1,6 +1,7 @@
 // components/Navbar/NavigationLinks.tsx
+import { Roles } from "@/lib/schemas";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { Link } from "react-router";
-import { useUserStore } from "@/stores/useUserStore";
 
 type NavigationItem = {
   title: string;
@@ -14,11 +15,20 @@ const BASE_ITEMS: NavigationItem[] = [
 ];
 
 export const NavigationLinks = () => {
-  const user = useUserStore((s) => s.user);
-  const items = [...BASE_ITEMS];
-  if (user?.role === "ADMIN") {
-    items.push({ title: "Admin", href: "/admin/dashboard" });
-  }
+  const user = useAuthStore((s) => s.user);
+
+  const items: NavigationItem[] = [
+    ...BASE_ITEMS,
+    ...(user?.role === Roles.enum.CANDIDATE
+      ? [{ title: "Applications", href: "/dashboard/candidate" }]
+      : []),
+    ...(user?.role === Roles.enum.EMPLOYER
+      ? [{ title: "Dashboard", href: "/dashboard/employer" }]
+      : []),
+    ...(user?.role === Roles.enum.ADMIN
+      ? [{ title: "Admin", href: "/admin/users" }]
+      : []),
+  ];
 
   return (
     <>

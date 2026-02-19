@@ -1,18 +1,38 @@
-import { useJobsQuery } from "@/hooks/query/useJobsQuery";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useJobsQuery } from "@/hooks/query/jobs/useJobsQuery";
+import { useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, Briefcase, Calendar, User } from "lucide-react";
+import { AlertCircle, Briefcase } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import JobsList from "./_components/JobsList";
+import { Link } from "react-router";
 
 function JobsPage() {
-  const { data: jobs, isLoading, error } = useJobsQuery();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchInput, setSearchInput] = useState(
+    () => searchParams.get("search") ?? "",
+  );
+
+  const filters = {
+    search: searchParams.get("search") ?? undefined,
+    type: searchParams.get("type") ?? undefined,
+    location: searchParams.get("location") ?? undefined,
+  } as const;
+
+  const { data, isLoading, error } = useJobsQuery(filters);
+  const jobs = data?.jobs ?? [];
+
+  // debounce search -> update query params
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = new URLSearchParams(Array.from(searchParams.entries()));
+      if (searchInput) next.set("search", searchInput);
+      else next.delete("search");
+      setSearchParams(next);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [searchInput, setSearchParams, searchParams]);
 
   if (isLoading) {
     return (
@@ -54,6 +74,47 @@ function JobsPage() {
     <div className="container mx-auto p-4">
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Available Jobs</h1>
+        <div className="flex gap-2 mb-2">
+          <input
+            className="border rounded px-2 py-1 flex-1"
+            placeholder="Search jobs..."
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+          <select
+            value={searchParams.get("type") ?? ""}
+            onChange={(e) => {
+              const next = new URLSearchParams(
+                Array.from(searchParams.entries()),
+              );
+              if (e.target.value) next.set("type", e.target.value);
+              else next.delete("type");
+              setSearchParams(next);
+            }}
+            className="border rounded px-2 py-1"
+          >
+            <option value="">All types</option>
+            <option value="full_time">Full-time</option>
+            <option value="part_time">Part-time</option>
+            <option value="contract">Contract</option>
+            <option value="internship">Internship</option>
+            <option value="remote">Remote</option>
+          </select>
+          <input
+            placeholder="Location"
+            className="border rounded px-2 py-1"
+            value={searchParams.get("location") ?? ""}
+            onChange={(e) => {
+              const next = new URLSearchParams(
+                Array.from(searchParams.entries()),
+              );
+              if (e.target.value) next.set("location", e.target.value);
+              else next.delete("location");
+              setSearchParams(next);
+            }}
+          />
+        </div>
+
         <p className="text-muted-foreground">
           {jobs?.length || 0} job{jobs?.length !== 1 ? "s" : ""} available
         </p>
@@ -72,41 +133,9 @@ function JobsPage() {
       ) : (
         <div className="space-y-4">
           {jobs?.map((job) => (
-            <Card key={job.id} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <CardTitle className="text-xl mb-1">{job.title}</CardTitle>
-                    <CardDescription className="flex items-center gap-2">
-                      <User className="h-4 w-4" />
-                      {job.user.name}
-                    </CardDescription>
-                  </div>
-                  <Badge variant={job.completed ? "default" : "secondary"}>
-                    {job.completed ? "Completed" : "Open"}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {job.description}
-                </p>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-4 w-4" />
-                    {new Date(job.createdAt).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                    })}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <User className="h-4 w-4" />
-                    {job.user.email}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <Link to={`/jobs/${job.id}`} key={job.id} className="block">
+              <JobsList job={job} />
+            </Link>
           ))}
         </div>
       )}
