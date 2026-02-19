@@ -2,7 +2,7 @@
 interface ProfileViewProps {
   name: string;
   email: string;
-  role: string;
+  role?: string;
 }
 
 export const ProfileView = ({ name, email, role }: ProfileViewProps) => {
