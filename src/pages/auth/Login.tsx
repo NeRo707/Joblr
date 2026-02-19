@@ -1,19 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useUserStore } from "@/stores/useUserStore";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useSignInMutation } from "@/hooks/mutation/useSignInMutation";
+import { LoginSchema, type LoginInput, type User } from "@/lib/schemas";
+import { useNavigate } from "react-router";
 
-// Validation schema
-const loginSchema = z.object({
-  email: z.email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
+type LoginForm = LoginInput;
 
 const Login = () => {
   const {
@@ -21,16 +15,18 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(LoginSchema),
   });
 
   const { mutate, isPending, isError, error, data } = useSignInMutation();
-  const setUser = useUserStore((state) => state.setUser);
+  const navigate = useNavigate();
 
   const onSubmit = (formData: LoginForm) => {
     mutate(formData, {
-      onSuccess: (user) => {
-        setUser(user);
+      onSuccess: (user: User) => {
+        if (user.role === "EMPLOYER") navigate("/dashboard/employer");
+        else if (user.role === "CANDIDATE") navigate("/dashboard/candidate");
+        else navigate("/admin/dashboard");
       },
     });
   };

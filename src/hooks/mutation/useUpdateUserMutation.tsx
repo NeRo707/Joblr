@@ -14,7 +14,7 @@ export function useUpdateUserMutation(id: number, onSuccess?: () => void) {
   return useMutation({
     mutationFn: (payload: Payload) => updateUser(id, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       onSuccess?.();
     },
     onError: (err) => {
