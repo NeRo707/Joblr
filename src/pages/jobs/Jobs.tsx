@@ -7,12 +7,27 @@ import { AlertCircle, Briefcase } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import JobsList from "./_components/JobsList";
 import { Link } from "react-router";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { useDebounce } from "@/hooks/useDebounce";
 
 function JobsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(
     () => searchParams.get("search") ?? "",
   );
+  const [locationInput, setLocationInput] = useState(
+    () => searchParams.get("location") ?? "",
+  );
+
+  const debouncedSearch = useDebounce(searchInput);
+  const debouncedLocation = useDebounce(locationInput);
 
   const filters = {
     search: searchParams.get("search") ?? undefined,
@@ -25,14 +40,14 @@ function JobsPage() {
 
   // debounce search -> update query params
   useEffect(() => {
-    const t = setTimeout(() => {
-      const next = new URLSearchParams(Array.from(searchParams.entries()));
-      if (searchInput) next.set("search", searchInput);
-      else next.delete("search");
-      setSearchParams(next);
-    }, 400);
-    return () => clearTimeout(t);
-  }, [searchInput, setSearchParams, searchParams]);
+    const next = new URLSearchParams(Array.from(searchParams.entries()));
+    if (debouncedSearch) next.set("search", debouncedSearch);
+    else next.delete("search");
+    if (debouncedLocation) next.set("location", debouncedLocation);
+    else next.delete("location");
+    setSearchParams(next);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch, debouncedLocation]);
 
   if (isLoading) {
     return (
@@ -75,46 +90,42 @@ function JobsPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2">Available Jobs</h1>
         <div className="flex gap-2 mb-2">
-          <input
-            className="border rounded px-2 py-1 flex-1"
+          <Input
+            className="flex-1"
             placeholder="Search jobs..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
           />
-          <select
-            value={searchParams.get("type") ?? ""}
-            onChange={(e) => {
+          <Select
+            value={searchParams.get("type") ?? "all"}
+            onValueChange={(value) => {
               const next = new URLSearchParams(
                 Array.from(searchParams.entries()),
               );
-              if (e.target.value) next.set("type", e.target.value);
+              if (value !== "all") next.set("type", value);
               else next.delete("type");
               setSearchParams(next);
             }}
-            className="border rounded px-2 py-1"
           >
-            <option value="">All types</option>
-            <option value="full_time">Full-time</option>
-            <option value="part_time">Part-time</option>
-            <option value="contract">Contract</option>
-            <option value="internship">Internship</option>
-            <option value="remote">Remote</option>
-          </select>
-          <input
+            <SelectTrigger className="w-40">
+              <SelectValue placeholder="All types" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All types</SelectItem>
+              <SelectItem value="full_time">Full-time</SelectItem>
+              <SelectItem value="part_time">Part-time</SelectItem>
+              <SelectItem value="contract">Contract</SelectItem>
+              <SelectItem value="internship">Internship</SelectItem>
+              <SelectItem value="remote">Remote</SelectItem>
+            </SelectContent>
+          </Select>
+          <Input
             placeholder="Location"
-            className="border rounded px-2 py-1"
-            value={searchParams.get("location") ?? ""}
-            onChange={(e) => {
-              const next = new URLSearchParams(
-                Array.from(searchParams.entries()),
-              );
-              if (e.target.value) next.set("location", e.target.value);
-              else next.delete("location");
-              setSearchParams(next);
-            }}
+            className="w-40"
+            value={locationInput}
+            onChange={(e) => setLocationInput(e.target.value)}
           />
         </div>
-
         <p className="text-muted-foreground">
           {jobs?.length || 0} job{jobs?.length !== 1 ? "s" : ""} available
         </p>

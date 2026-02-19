@@ -35,6 +35,8 @@ export const CompanySchema = z.object({
 export type Company = z.infer<typeof CompanySchema>;
 
 export const JobSchema = z.object({
+  closed: z.boolean(),
+  company: CompanySchema.optional(),
   id: z.number(),
   title: z.string(),
   description: z.string(),

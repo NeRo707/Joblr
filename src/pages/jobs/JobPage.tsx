@@ -5,10 +5,12 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertCircle,
+  Banknote,
   Building2,
   CheckCircle2,
   Clock,
   MapPin,
+  Tag,
 } from "lucide-react";
 import { useJobQuery } from "@/hooks/query/jobs/useJobQuery";
 import { useApplicationStore } from "@/stores/useApplicationStore";
@@ -17,6 +19,14 @@ import { useEffect } from "react";
 import useMyApplicationsQuery from "@/hooks/query/users/applications/useMyApplicationsQuery";
 import { queryClient } from "@/lib/queryClient";
 import { useAuthStore } from "@/stores/useAuthStore";
+
+const JOB_TYPE_LABEL: Record<string, string> = {
+  FULL_TIME: "Full-time",
+  PART_TIME: "Part-time",
+  CONTRACT: "Contract",
+  INTERNSHIP: "Internship",
+  REMOTE: "Remote",
+};
 
 export default function JobPage() {
   const { id } = useParams<{ id: string }>();
@@ -75,38 +85,64 @@ export default function JobPage() {
     );
   }
 
+  const isRestricted = ["ADMIN", "EMPLOYER"].includes(userRole ?? "");
+
   return (
     <PageShell>
       {/* Header */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Badge variant={job.completed ? "secondary" : "default"}>
-            {job.completed ? "Closed" : "Open"}
+        <div className="flex items-center gap-2 flex-wrap">
+          <Badge variant={job.closed ? "secondary" : "default"}>
+            {job.closed ? "Closed" : "Open"}
           </Badge>
+          {job.type && (
+            <Badge variant="outline">
+              {JOB_TYPE_LABEL[job.type] ?? job.type}
+            </Badge>
+          )}
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             <Clock className="h-3 w-3" />
-            {job.createdAt
-              ? new Date(job.createdAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })
-              : "Unknown date"}
+            {new Date(job.createdAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
           </span>
         </div>
 
         <h1 className="text-2xl font-bold tracking-tight">{job.title}</h1>
 
-        <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Building2 className="h-3.5 w-3.5" />
-            {job.user?.name}
-          </span>
-          <span className="flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" />
-            Remote
-          </span>
+        <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+          {job.company && (
+            <span className="flex items-center gap-1">
+              <Building2 className="h-3.5 w-3.5" />
+              {job.company.name}
+            </span>
+          )}
+          {job.location && (
+            <span className="flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" />
+              {job.location}
+            </span>
+          )}
+          {job.salary && (
+            <span className="flex items-center gap-1">
+              <Banknote className="h-3.5 w-3.5" />
+              {job.salary}
+            </span>
+          )}
         </div>
+
+        {job.tags && job.tags.length > 0 && (
+          <div className="flex items-center gap-1.5 flex-wrap pt-1">
+            <Tag className="h-3.5 w-3.5 text-muted-foreground" />
+            {job.tags.map((tag) => (
+              <Badge key={tag} variant="secondary" className="text-xs">
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        )}
       </div>
 
       <Separator />
@@ -124,11 +160,7 @@ export default function JobPage() {
       {/* Apply */}
       <Button
         size="lg"
-        disabled={
-          applied ||
-          job.completed ||
-          ["ADMIN", "EMPLOYER"].includes(userRole ?? "")
-        }
+        disabled={applied || job.closed || isRestricted}
         variant={applied ? "secondary" : "default"}
         onClick={() => apply(job.id)}
         className="w-full sm:w-auto"
@@ -138,13 +170,10 @@ export default function JobPage() {
             <CheckCircle2 className="mr-2 h-4 w-4" />
             Applied
           </>
-        ) : job.completed ? (
+        ) : job.closed ? (
           "Applications Closed"
-        ) : userRole === "ADMIN" ? (
-          <>
-            <CheckCircle2 className="mr-2 h-4 w-4" />
-            Not Available
-          </>
+        ) : isRestricted ? (
+          "Not Available"
         ) : (
           "Apply Now"
         )}
@@ -152,10 +181,6 @@ export default function JobPage() {
     </PageShell>
   );
 }
-
-// ---------------------------------------------------------------------------
-// Layout
-// ---------------------------------------------------------------------------
 
 function PageShell({ children }: { children: React.ReactNode }) {
   return (
