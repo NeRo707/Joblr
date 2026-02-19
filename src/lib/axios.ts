@@ -1,6 +1,6 @@
 // lib/axios.ts - Keep it simple
+import { useAuthStore } from "@/stores/useAuthStore";
 import axios from "axios";
-import { useUserStore } from "@/stores/useUserStore";
 
 export const api = axios.create({
   baseURL: "http://localhost:3000",
@@ -10,11 +10,17 @@ export const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Just clear user on 401, let route protection handle redirects
-    if (error.response?.status === 401) {
-      useUserStore.getState().clearUser();
+    const status = error.response?.status;
+    const reqUrl = error.config?.url ?? "";
+    if (status === 401) {
+      // Only clear auth when refresh endpoint explicitly fails —
+      // avoid clearing on transient 401s from other endpoints.
+      if (reqUrl.includes("/auth/refresh")) {
+        useAuthStore.getState().clearUser();
+      }
     }
-
     return Promise.reject(error);
   },
 );
+
+export default api;
