@@ -16,6 +16,7 @@ export function useSignInMutation() {
     onSuccess(user: User) {
       setUser(user);
       qc.setQueryData(["currentUser"], user);
+      qc.invalidateQueries({ queryKey: ["jobs", "mine"] });
     },
   });
 }

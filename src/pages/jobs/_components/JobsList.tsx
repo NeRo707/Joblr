@@ -49,7 +49,7 @@ const JobsList = ({ job }: { job: Job }) => {
       </CardHeader>
       <CardContent className="pt-0">
         <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
-          {job.description}
+          {job.description}r
         </p>
         {job.tags && job.tags.length > 0 && (
           <div className="flex items-center gap-1.5 flex-wrap">

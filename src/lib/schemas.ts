@@ -3,16 +3,6 @@ import { z } from "zod";
 // Roles used across the app
 export const Roles = z.enum(["CANDIDATE", "EMPLOYER", "ADMIN"]);
 
-export const UserSchema = z.object({
-  id: z.number(),
-  name: z.string(),
-  email: z.email(),
-  role: Roles,
-  createdAt: z.string().optional(),
-  updatedAt: z.string().optional(),
-});
-export type User = z.infer<typeof UserSchema>;
-
 export const ProfileSchema = z.object({
   id: z.number(),
   bio: z.string().nullable().optional(),
@@ -33,6 +23,18 @@ export const CompanySchema = z.object({
   ownerId: z.number(),
 });
 export type Company = z.infer<typeof CompanySchema>;
+
+export const UserSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  email: z.email(),
+  role: Roles,
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+  company: CompanySchema.optional().nullable(),
+  profile: ProfileSchema.optional().nullable(),
+});
+export type User = z.infer<typeof UserSchema>;
 
 export const JobSchema = z.object({
   closed: z.boolean(),

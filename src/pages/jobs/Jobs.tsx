@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AlertCircle, Briefcase } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import JobsList from "./_components/JobsList";
+import _Pagination from "./_components/_Pagination";
 import { Link } from "react-router";
 import {
   Select,
@@ -33,10 +34,18 @@ function JobsPage() {
     search: searchParams.get("search") ?? undefined,
     type: searchParams.get("type") ?? undefined,
     location: searchParams.get("location") ?? undefined,
+    page: Number(searchParams.get("page") ?? 1),
   } as const;
 
   const { data, isLoading, error } = useJobsQuery(filters);
   const jobs = data?.jobs ?? [];
+  const meta = data?.meta;
+
+  const setPage = (page: number) => {
+    const next = new URLSearchParams(Array.from(searchParams.entries()));
+    next.set("page", String(page));
+    setSearchParams(next);
+  };
 
   // debounce search -> update query params
   useEffect(() => {
@@ -129,6 +138,11 @@ function JobsPage() {
         <p className="text-muted-foreground">
           {jobs?.length || 0} job{jobs?.length !== 1 ? "s" : ""} available
         </p>
+        {meta && meta.totalPages > 1 && (
+          <div className="mt-6">
+            <_Pagination meta={meta} setPage={setPage} />
+          </div>
+        )}
       </div>
 
       {jobs && jobs.length === 0 ? (
@@ -148,6 +162,11 @@ function JobsPage() {
               <JobsList job={job} />
             </Link>
           ))}
+        </div>
+      )}
+      {meta && meta.totalPages > 1 && (
+        <div className="mt-6">
+          <_Pagination meta={meta} setPage={setPage} />
         </div>
       )}
     </div>
