@@ -11,8 +11,7 @@ export function useUpdateCompanyMutation(companyId?: number) {
       return resp.data?.data;
     },
     onSuccess() {
-      qc.invalidateQueries({ queryKey: ["company", companyId] });
-      qc.invalidateQueries({ queryKey: ["jobs"] });
+      qc.invalidateQueries({ queryKey: ["currentUser"] });
     },
   });
 }
