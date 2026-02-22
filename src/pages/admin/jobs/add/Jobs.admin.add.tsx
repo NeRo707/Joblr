@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import React, { useState } from "react";
-import { useAddJobQuery } from "@/hooks/query/useAddJobQuery";
+import { useAddJobQuery } from "@/hooks/query/jobs/useAddJobQuery";
 
 const JobsAdminAdd = () => {
   const addJob = useAddJobQuery();

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate, useParams } from "react-router";
 import useUpdateJobMutation from "@/hooks/mutation/useUpdateJobMutation";
-import { useJobsQuery } from "@/hooks/query/useJobsQuery";
+import { useJobsQuery } from "@/hooks/query/jobs/useJobsQuery";
 
 type FormValues = { title: string; description?: string };
 
@@ -12,7 +12,7 @@ const JobsAdminEdit = () => {
   const id = Number(params.id);
   const navigate = useNavigate();
 
-  const { data: jobs } = useJobsQuery();
+  const { data: { jobs } = { jobs: [] } } = useJobsQuery();
   const job = jobs?.find((j) => j.id === id) ?? null;
 
   const updateJob = useUpdateJobMutation(id, () => navigate("/admin/jobs"));

@@ -1,35 +1,36 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { useUserStore } from "@/stores/useUserStore";
-import { useCurrentUserQuery } from "@/hooks/query/useCurrentUserQuery";
+import useCurrentUserQuery from "@/hooks/query/users/useCurrentUserQuery";
 import { Card, CardContent } from "@/components/ui/card";
 import { useSignOutMutation } from "@/hooks/mutation/useSignOutMutation";
-import { useProfileUpdateMutation } from "@/hooks/mutation/useProfileUpdateMutation";
+import useUpdateUserMutation from "@/hooks/mutation/useUpdateUserMutation";
 import { toast } from "sonner";
 import { ProfileHeader } from "./ProfileHeader";
 import { ProfileEditForm } from "./ProfileEditForm";
 import { ProfileView } from "./ProfileView";
 import { ProfileFooter } from "./ProfileFooter";
+import { useAuthStore } from "@/stores/useAuthStore";
 
 const Profile: React.FC = () => {
   const navigate = useNavigate();
-  const user = useUserStore((s) => s.user);
+  const user = useAuthStore((s) => s.user);
+  const [isEditing, setIsEditing] = useState(false);
+  const [name, setName] = useState(user?.name || "");
+  const [email, setEmail] = useState(user?.email || "");
 
   // keep server copy in sync via react-query
-  const { data: currentUser } = useCurrentUserQuery(user?.id || null);
+  const { data: currentUser } = useCurrentUserQuery();
   useEffect(() => {
     if (currentUser) {
-      useUserStore.setState({ user: currentUser });
+      useAuthStore.setState({ user: currentUser });
     }
   }, [currentUser]);
   const { mutate: handleSignOut, isPending: isSigningOut } =
     useSignOutMutation();
-  const { mutate: updateProfile, isPending: isSaving } =
-    useProfileUpdateMutation();
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState(user?.name || "");
-  const [email, setEmail] = useState(user?.email || "");
+  const updateUser = useUpdateUserMutation(Number(user?.id ?? 0), () =>
+    setIsEditing(false),
+  );
+  const isSaving = updateUser.isPending;
 
   if (!user) {
     navigate("/login");
@@ -41,12 +42,7 @@ const Profile: React.FC = () => {
       toast.error("Name and email are required");
       return;
     }
-    updateProfile(
-      { name: name.trim(), email: email.trim() },
-      {
-        onSuccess: () => setIsEditing(false),
-      },
-    );
+    updateUser.mutate({ name: name.trim(), email: email.trim() });
   };
 
   const handleCancel = () => {
@@ -64,7 +60,6 @@ const Profile: React.FC = () => {
           isEditing={isEditing}
           onEditClick={() => setIsEditing(true)}
         />
-
         <CardContent>
           {isEditing ? (
             <ProfileEditForm

@@ -1,36 +1,47 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useUserStore } from "@/stores/useUserStore";
-import { useForm } from "react-hook-form";
+import React from "react";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useSignUpMutation } from "@/hooks/mutation/useSignUpMutation";
+import { RegisterSchema, type User } from "@/lib/schemas";
+import { useNavigate } from "react-router";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 // Validation schema
-const registerSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
 
-export type RegisterForm = z.infer<typeof registerSchema>;
+export type RegisterForm = z.infer<typeof RegisterSchema>;
 
 const Register = () => {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
   } = useForm<RegisterForm>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(RegisterSchema),
+    defaultValues: { role: "CANDIDATE" },
   });
 
   const { mutate, isPending, isError, error, data } = useSignUpMutation();
-  const setUser = useUserStore((state) => state.setUser);
+  const setUser = useAuthStore((state) => state.setUser);
+  const user = useAuthStore((s) => s.user);
+  const navigate = useNavigate();
+
+  React.useEffect(() => {
+    if (user) {
+      if (user.role === "EMPLOYER") navigate("/dashboard/employer");
+      else if (user.role === "CANDIDATE") navigate("/dashboard/candidate");
+      else navigate("/admin/dashboard");
+    }
+  }, [user, navigate]);
 
   const onSubmit = (formData: RegisterForm) => {
     mutate(formData, {
-      onSuccess: (user) => {
+      onSuccess: (user: User) => {
         setUser(user);
       },
     });
@@ -65,6 +76,34 @@ const Register = () => {
           {errors.email && (
             <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>
           )}
+
+          <div className="mt-4">
+            <Label>Account type</Label>
+            <Controller
+              control={control}
+              name="role"
+              defaultValue="CANDIDATE"
+              render={({ field }) => (
+                <RadioGroup
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  className="flex gap-4 mt-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="CANDIDATE" id="candidate" />
+                    <Label htmlFor="candidate">Candidate</Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem value="EMPLOYER" id="employer" />
+                    <Label htmlFor="employer">Employer</Label>
+                  </div>
+                </RadioGroup>
+              )}
+            />
+            {errors.role && (
+              <p className="text-red-600 text-sm mt-1">{errors.role.message}</p>
+            )}
+          </div>
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
@@ -81,9 +120,13 @@ const Register = () => {
             </p>
           )}
         </div>
-        <Button type="submit" disabled={isPending} className="w-full">
-          {isPending ? "Registering..." : "Register"}
-        </Button>
+        <div className="flex gap-2 items-center">
+          <div className="flex-1">
+            <Button type="submit" disabled={isPending} className="w-full">
+              {isPending ? "Registering..." : "Register"}
+            </Button>
+          </div>
+        </div>
       </form>
       {isError && (
         <div className="mt-4 text-red-600 text-center">{error?.message}</div>

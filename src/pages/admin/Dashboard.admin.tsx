@@ -1,9 +1,9 @@
-import { useUserStore } from "@/stores/useUserStore";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { Link } from "react-router";
 
 const DashboardAdmin = () => {
-  const user = useUserStore((s) => s.user);
+  const user = useAuthStore((s) => s.user);
   if (!user) return <div>Please log in.</div>;
   if (user.role !== "ADMIN") return <div>Access denied — admin only.</div>;
 

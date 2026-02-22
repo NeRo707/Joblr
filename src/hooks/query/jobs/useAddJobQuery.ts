@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/axios";
-import type { Job } from "@/hooks/query/useJobsQuery";
+import type { Job } from "@/lib/schemas";
 
 export function useAddJobQuery() {
   const qc = useQueryClient();
