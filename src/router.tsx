@@ -18,6 +18,7 @@ import UsersAdminEdit from "@/pages/admin/users/edit/Users.admin.edit";
 import JobPage from "@/pages/jobs/JobPage";
 import CandidateDashboard from "@/pages/dashboard/CandidateDashboard";
 import EmployerDashboard from "@/pages/dashboard/EmployerDashboard";
+import JobApplicantsPage from "./pages/dashboard/JobApplicantsPage";
 
 export const router = createBrowserRouter([
   {
@@ -52,6 +53,10 @@ export const router = createBrowserRouter([
         element: <PrivateRoute role="EMPLOYER" />,
         children: [
           { path: "dashboard/employer", element: <EmployerDashboard /> },
+          {
+            path: "dashboard/jobs/:jobId/applicants",
+            element: <JobApplicantsPage />,
+          },
         ],
       },
 

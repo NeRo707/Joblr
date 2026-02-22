@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { AlertCircle, Briefcase } from "lucide-react";
+import { AlertCircle, Briefcase, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import JobsList from "./_components/JobsList";
 import _Pagination from "./_components/_Pagination";
@@ -17,6 +17,9 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/useDebounce";
+import type { JobFilters } from "@/lib/schemas";
+import { Badge } from "@/components/ui/badge";
+import { useJobTagsQuery } from "@/hooks/query/jobs/useJobsTagsQuery";
 
 function JobsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,15 +30,28 @@ function JobsPage() {
     () => searchParams.get("location") ?? "",
   );
 
+  const [selectedTags, setSelectedTags] = useState<string[]>(
+    () => searchParams.get("tags")?.split(",").filter(Boolean) ?? [],
+  );
+
+  const { data: availableTags = [] } = useJobTagsQuery();
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+    );
+  };
+
   const debouncedSearch = useDebounce(searchInput);
   const debouncedLocation = useDebounce(locationInput);
 
   const filters = {
     search: searchParams.get("search") ?? undefined,
     type: searchParams.get("type") ?? undefined,
+    tags: searchParams.get("tags") ?? undefined,
     location: searchParams.get("location") ?? undefined,
     page: Number(searchParams.get("page") ?? 1),
-  } as const;
+  } as JobFilters;
 
   const { data, isLoading, error } = useJobsQuery(filters);
   const jobs = data?.jobs ?? [];
@@ -47,52 +63,25 @@ function JobsPage() {
     setSearchParams(next);
   };
 
-  // debounce search -> update query params
   useEffect(() => {
     const next = new URLSearchParams(Array.from(searchParams.entries()));
+
     if (debouncedSearch) next.set("search", debouncedSearch);
     else next.delete("search");
+
     if (debouncedLocation) next.set("location", debouncedLocation);
     else next.delete("location");
+
+    if (selectedTags.length) next.set("tags", selectedTags.join(","));
+    else next.delete("tags");
+
     setSearchParams(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, debouncedLocation]);
+  }, [debouncedSearch, debouncedLocation, selectedTags]);
 
-  if (isLoading) {
-    return (
-      <div className="container mx-auto p-4 space-y-4">
-        <div className="mb-8">
-          <Skeleton className="h-8 w-48 mb-2" />
-          <Skeleton className="h-4 w-64" />
-        </div>
-        {[1, 2, 3].map((i) => (
-          <Card key={i}>
-            <CardHeader>
-              <Skeleton className="h-6 w-3/4 mb-2" />
-              <Skeleton className="h-4 w-1/2" />
-            </CardHeader>
-            <CardContent>
-              <Skeleton className="h-20 w-full" />
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    );
-  }
+  if (isLoading) return JobsPageSkeleton();
 
-  if (error) {
-    return (
-      <div className="container mx-auto p-4">
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>
-            Failed to load jobs. Please try again later.
-          </AlertDescription>
-        </Alert>
-      </div>
-    );
-  }
+  if (error) return JobsPageError();
 
   return (
     <div className="container mx-auto p-4">
@@ -135,9 +124,22 @@ function JobsPage() {
             onChange={(e) => setLocationInput(e.target.value)}
           />
         </div>
-        <p className="text-muted-foreground">
-          {jobs?.length || 0} job{jobs?.length !== 1 ? "s" : ""} available
-        </p>
+        <div className="flex flex-wrap gap-2 mb-2">
+          {availableTags.map((tag: string) => {
+            const active = selectedTags.includes(tag);
+            return (
+              <Badge
+                key={tag}
+                variant={active ? "default" : "outline"}
+                className="cursor-pointer select-none"
+                onClick={() => toggleTag(tag)}
+              >
+                {active && <X className="mr-1 h-3 w-3" />}
+                {tag}
+              </Badge>
+            );
+          })}
+        </div>
         {meta && meta.totalPages > 1 && (
           <div className="mt-6">
             <_Pagination meta={meta} setPage={setPage} />
@@ -174,3 +176,41 @@ function JobsPage() {
 }
 
 export default JobsPage;
+
+// --- Skeleton & Error Components ---
+
+const JobsPageSkeleton = () => {
+  return (
+    <div className="container mx-auto p-4 space-y-4">
+      <div className="mb-8">
+        <Skeleton className="h-8 w-48 mb-2" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+      {[1, 2, 3].map((i) => (
+        <Card key={i}>
+          <CardHeader>
+            <Skeleton className="h-6 w-3/4 mb-2" />
+            <Skeleton className="h-4 w-1/2" />
+          </CardHeader>
+          <CardContent>
+            <Skeleton className="h-20 w-full" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+const JobsPageError = () => {
+  return (
+    <div className="container mx-auto p-4">
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Error</AlertTitle>
+        <AlertDescription>
+          Failed to load jobs. Please try again later.
+        </AlertDescription>
+      </Alert>
+    </div>
+  );
+};
