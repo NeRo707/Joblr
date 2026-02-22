@@ -60,6 +60,12 @@ export const ApplicationSchema = z.object({
   jobId: z.number(),
   userId: z.number(),
   createdAt: z.string(),
+  user: UserSchema.pick({
+    id: true,
+    name: true,
+    email: true,
+    profile: true,
+  }).optional(),
 });
 export type Application = z.infer<typeof ApplicationSchema>;
 
